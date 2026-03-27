@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>🎮 تحدي جمع المذكر السالم - لعبة التفاعل الذهبي</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            font-family: 'Segoe UI', 'Tahoma', 'Cairo', 'Amiri', system-ui, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 1.5rem;
+        }
+
+        .game-container {
+            max-width: 1000px;
+            width: 100%;
+            background: rgba(255,255,255,0.95);
+            border-radius: 2rem;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.3);
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        /* الرأس */
+        .game-header {
+            background: #21417b;
+            padding: 1.2rem 1.5rem;
+            text-align: center;
+            color: white;
+        }
+
+        .game-header h1 {
+            font-size: 1.8rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .game-header h1 span {
+            background: #ffea9e;
+            color: #21417b;
+            padding: 0.2rem 1rem;
+            border-radius: 50px;
+            font-size: 1.3rem;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 15px;
+            background: #1e293b;
+            padding: 0.8rem 1.5rem;
+            border-radius: 60px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .score-box, .best-box, .question-counter {
+            background: rgba(0,0,0,0.3);
+            padding: 5px 18px;
+            border-radius: 40px;
+            font-weight: bold;
+            color: #ffea9e;
+        }
+
+        .score-box span, .best-box span, .question-counter span {
+            color: white;
+            margin-left: 8px;
+        }
+
+        /* منطقة التعليمات */
+        .instruction {
+            background: #1e293b;
+            margin: 1rem 1.5rem;
+            padding: 0.8rem;
+            border-radius: 1.5rem;
+            text-align: center;
+            color: #f1f5f9;
+        }
+
+        .rule-highlight {
+            background: #ffea9e;
+            color: #1e293b;
+            display: inline-block;
+            padding: 0.2rem 1rem;
+            border-radius: 30px;
+            font-weight: bold;
+            margin: 0 5px;
+        }
+
+        /* منطقة السؤال */
+        .question-area {
+            background: white;
+            margin: 1rem 1.5rem;
+            padding: 2rem;
+            border-radius: 2rem;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+        }
+
+        .sentence-box {
+            background: #fef9e6;
+            padding: 1.5rem;
+            border-radius: 1.5rem;
+            text-align: center;
+            border-right: 6px solid #ffea9e;
+            margin-bottom: 1.5rem;
+        }
+
+        .sentence-text {
+            font-size: 1.7rem;
+            font-weight: 700;
+            color: #000000;
+            line-height: 2.2rem;
+            word-break: break-word;
+        }
+
+        .target-words {
+            margin-top: 15px;
+            font-size: 1.2rem;
+            background: #eef2ff;
+            padding: 12px;
+            border-radius: 1rem;
+        }
+
+        .target-badge {
+            display: inline-block;
+            background: #ffea9e;
+            color: #1e293b;
+            padding: 5px 15px;
+            border-radius: 40px;
+            font-weight: bold;
+            margin: 0 5px;
+            font-size: 1.1rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        /* منطقة الإجابة */
+        .answer-section {
+            margin-top: 25px;
+        }
+
+        .answer-label {
+            font-weight: bold;
+            color: #21417b;
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+        }
+
+        .answer-input {
+            width: 100%;
+            padding: 15px 20px;
+            font-size: 1.2rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 1rem;
+            font-family: inherit;
+            text-align: right;
+            transition: all 0.2s;
+            background: #fff;
+        }
+
+        .answer-input:focus {
+            outline: none;
+            border-color: #21417b;
+            box-shadow: 0 0 0 3px rgba(33,65,123,0.2);
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .btn {
+            border: none;
+            padding: 12px 24px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border-radius: 60px;
+            cursor: pointer;
+            transition: transform 0.1s, background 0.2s;
+            font-family: inherit;
+            color: white;
+        }
+
+        .btn:active {
+            transform: scale(0.97);
+        }
+
+        .btn-check {
+            background: #2b6e3c;
+            box-shadow: 0 4px 0 #1c4728;
+        }
+
+        .btn-check:hover {
+            background: #1f5a2f;
+        }
+
+        .btn-hint {
+            background: #d97706;
+            box-shadow: 0 4px 0 #b45309;
+        }
+
+        .btn-next {
+            background: #21417b;
+            box-shadow: 0 4px 0 #0f2a4a;
+        }
+
+        .btn-reset {
+            background: #475569;
+            box-shadow: 0 4px 0 #334155;
+        }
+
+        .feedback {
+            margin-top: 20px;
+            padding: 12px;
+            border-radius: 1rem;
+            text-align: center;
+            font-weight: bold;
+            font-size: 1rem;
+            background: #f1f5f9;
+            transition: all 0.2s;
+        }
+
+        .feedback.success {
+            background: #d4edda;
+            color: #155724;
+            border-right: 4px solid #28a745;
+        }
+
+        .feedback.error {
+            background: #f8d7da;
+            color: #721c24;
+            border-right: 4px solid #dc3545;
+        }
+
+        .feedback.info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border-right: 4px solid #17a2b8;
+        }
+
+        .next-area {
+            margin: 0 1.5rem 1.5rem 1.5rem;
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+        }
+
+        footer {
+            background: #e2e8f0;
+            padding: 12px;
+            text-align: center;
+            font-size: 0.8rem;
+            color: #1e293b;
+        }
+
+        @media (max-width: 600px) {
+            .sentence-text { font-size: 1.2rem; }
+            .btn { padding: 8px 16px; font-size: 0.9rem; }
+            .answer-input { font-size: 1rem; }
+            .game-header h1 { font-size: 1.3rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="game-container">
+    <div class="game-header">
+        <h1>
+            🎲 تحدي النحو الذهبي 🎲
+            <span>جمع المذكر السالم</span>
+        </h1>
+        <div class="stats">
+            <div class="score-box">⭐ النقاط: <span id="scoreValue">0</span></div>
+            <div class="best-box">🏆 الأعلى: <span id="bestScore">0</span></div>
+            <div class="question-counter">📋 السؤال: <span id="currentQ">1</span> / <span id="totalQ">5</span></div>
+        </div>
+    </div>
+
+    <div class="instruction">
+        🧠 <strong>كيف تلعب؟</strong> اقرأ الجملة، انظر إلى الكلمات <span class="rule-highlight">الملونة بالذهبي</span> (المطلوب تحتها خط)،  
+        قم بتحويلها إلى <span class="rule-highlight">جمع مذكر سالم</span> وأعد كتابة الجملة كاملةً في المربع، ثم اضغط <strong>✅ تحقق</strong>!
+    </div>
+
+    <div class="question-area">
+        <div class="sentence-box">
+            <div class="sentence-text" id="sentenceDisplay"></div>
+            <div class="target-words">
+                🎯 الكلمات المطلوب تحويلها (جمع مذكر سالم):
+                <div id="targetList" style="margin-top: 8px;"></div>
+            </div>
+        </div>
+
+        <div class="answer-section">
+            <div class="answer-label">✍️ اكتب الجملة بعد التحويل إلى جمع المذكر السالم:</div>
+            <input type="text" id="userAnswer" class="answer-input" placeholder="مثال: العراقيون مخلصون في عملهم ..." autocomplete="off">
+            <div class="action-buttons">
+                <button class="btn btn-check" id="checkBtn">✅ تحقق من إجابتي</button>
+                <button class="btn btn-hint" id="hintBtn">💡 مساعدة / تلميح</button>
+            </div>
+            <div id="feedbackArea" class="feedback info">✨ اكتب إجابتك في المربع أعلاه ثم اضغط "تحقق" ✨</div>
+        </div>
+    </div>
+
+    <div class="next-area">
+        <button class="btn btn-next" id="nextBtn">🎯 السؤال التالي ➡️</button>
+        <button class="btn btn-reset" id="resetBtn">🔄 إعادة اللعبة</button>
+    </div>
+    <footer>
+        💡 قاعدة ذهبية: جمع المذكر السالم يضاف (ون) للرفع و (ين) للنصب والجر. غيّر ما يلزم في الجملة!
+    </footer>
+</div>
+
+<script>
+    // ----- بيانات الأسئلة (كل سؤال يحتوي الجملة والكلمات المطلوب جمعها والإجابة الصحيحة الكاملة) -----
+    const questions = [
+        {
+            text: "العراقي مخلص في عمله",
+            targetWords: ["العراقي", "مخلص"],
+            correctAnswer: "العراقيون مخلصون في عملهم",
+            hint: "حوّل 'العراقي' إلى 'العراقيون' (واو ونون) و'مخلص' إلى 'مخلصون'، وغير الضمير 'عمله' إلى 'عملهم'."
+        },
+        {
+            text: "لعل المتسابق فائز",
+            targetWords: ["المتسابق", "فائز"],
+            correctAnswer: "لعل المتسابقين فائزون",
+            hint: "المتسابق (منصوب بعد لعل) ← المتسابقين (ياء ونون)، فائز (مرفوع خبر) ← فائزون."
+        },
+        {
+            text: "يحب الله الصادق",
+            targetWords: ["الصادق"],
+            correctAnswer: "يحب الله الصادقين",
+            hint: "الصادق مفعول به منصوب، يصبح جمع مذكر سالم: الصادقين (ياء ونون)."
+        },
+        {
+            text: "يشارك المواطن في بناء العراق الجديد",
+            targetWords: ["المواطن"],
+            correctAnswer: "يشارك المواطنون في بناء العراق الجديد",
+            hint: "المواطن فاعل مرفوع، نحوله إلى المواطنون (واو ونون)."
+        },
+        {
+            text: "يظل المتواضع محبوبا",
+            targetWords: ["المتواضع", "محبوبا"],
+            correctAnswer: "يظل المتواضعون محبوبين",
+            hint: "المتواضع (اسم يظل) ← المتواضعون، محبوبا (خبر يظل منصوب) ← محبوبين (ياء ونون)."
+        }
+    ];
+
+    // متغيرات اللعبة
+    let currentIndex = 0;
+    let score = 0;
+    let bestScore = localStorage.getItem('bestScoreJam') ? parseInt(localStorage.getItem('bestScoreJam')) : 0;
+    let currentQuestionAnswered = false;  // هل تم إجابة السؤال الحالي صحيحة (لئلا يحصل على نقاط مرتين)
+    let totalQuestions = questions.length;
+
+    // عناصر DOM
+    const sentenceDisplay = document.getElementById('sentenceDisplay');
+    const targetListDiv = document.getElementById('targetList');
+    const userAnswerInput = document.getElementById('userAnswer');
+    const checkBtn = document.getElementById('checkBtn');
+    const hintBtn = document.getElementById('hintBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const scoreSpan = document.getElementById('scoreValue');
+    const bestSpan = document.getElementById('bestScore');
+    const currentQSpan = document.getElementById('currentQ');
+    const totalQSpan = document.getElementById('totalQ');
+    const feedbackArea = document.getElementById('feedbackArea');
+
+    // ----- نظام الصوت (نغمات بسيطة وممتعة) -----
+    function playGameSound(type) {
+        try {
+            const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            const oscillator = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+            oscillator.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+            oscillator.type = 'sine';
+            
+            if (type === 'correct') {
+                // نغمة نجاح سعيدة
+                oscillator.frequency.value = 880;
+                gainNode.gain.value = 0.25;
+                oscillator.start();
+                oscillator.stop(audioCtx.currentTime + 0.2);
+                setTimeout(() => {
+                    const osc2 = audioCtx.createOscillator();
+                    const gain2 = audioCtx.createGain();
+                    osc2.connect(gain2);
+                    gain2.connect(audioCtx.destination);
+                    osc2.frequency.value = 1046.5;
+                    gain2.gain.value = 0.2;
+                    osc2.start();
+                    osc2.stop(audioCtx.currentTime + 0.2);
+                }, 100);
+            } else if (type === 'wrong') {
+                oscillator.frequency.value = 440;
+                gainNode.gain.value = 0.2;
+                oscillator.start();
+                oscillator.stop(audioCtx.currentTime + 0.35);
+                // نغمة حزينة بسيطة
+            } else if (type === 'next') {
+                oscillator.frequency.value = 659.25;
+                gainNode.gain.value = 0.2;
+                oscillator.start();
+                oscillator.stop(audioCtx.currentTime + 0.15);
+            } else if (type === 'reset') {
+                oscillator.frequency.value = 523.25;
+                gainNode.gain.value = 0.2;
+                oscillator.start();
+                oscillator.stop(audioCtx.currentTime + 0.2);
+            }
+        } catch(e) {
+            console.log("صوت غير متاح");
+        }
+    }
+
+    // تحديث واجهة النتيجة
+    function updateScoreUI() {
+        scoreSpan.innerText = score;
+        if (score > bestScore) {
+            bestScore = score;
+            localStorage.setItem('bestScoreJam', bestScore);
+            bestSpan.innerText = bestScore;
+            playGameSound('correct');
+            feedbackArea.innerHTML = "🎉 مذهل! رقم قياسي جديد! 🎉";
+            feedbackArea.className = "feedback success";
+            setTimeout(() => {
+                if (!currentQuestionAnswered) feedbackArea.className = "feedback info";
+            }, 1500);
+        } else {
+            bestSpan.innerText = bestScore;
+        }
+    }
+
+    // تحميل السؤال الحالي
+    function loadQuestion() {
+        currentQuestionAnswered = false;
+        const q = questions[currentIndex];
+        sentenceDisplay.innerText = q.text;
+        
+        // عرض الكلمات المطلوب تحتها خط (المطلوب جمعها)
+        targetListDiv.innerHTML = '';
+        q.targetWords.forEach(word => {
+            const badge = document.createElement('span');
+            badge.className = 'target-badge';
+            badge.innerText = word;
+            targetListDiv.appendChild(badge);
+        });
+        
+        // تنظيف حقل الإجابة
+        userAnswerInput.value = '';
+        // تحديث عداد السؤال
+        currentQSpan.innerText = currentIndex + 1;
+        totalQSpan.innerText = totalQuestions;
+        
+        // إعادة تعيين رسالة التغذية
+        feedbackArea.innerHTML = `📝 السؤال ${currentIndex+1}: حوّل الكلمات الذهبية إلى جمع مذكر سالم وأعد كتابة الجملة.`;
+        feedbackArea.className = "feedback info";
+        
+        // تمكين أزرار التحقق والتلميح
+        checkBtn.disabled = false;
+        hintBtn.disabled = false;
+        userAnswerInput.disabled = false;
+        userAnswerInput.focus();
+    }
+    
+    // دالة لتطبيع النص للمقارنة (إزالة التشكيلات والمسافات الزائدة وتوحيد الألف)
+    function normalizeText(text) {
+        return text.trim()
+            .replace(/[\u064B-\u065F\u0670]/g, '')  // إزالة التشكيل
+            .replace(/[أإآ]/g, 'ا')  // توحيد الألف
+            .replace(/[ى]/g, 'ي')
+            .replace(/\s+/g, ' ')  // مسافة واحدة
+            .trim();
+    }
+    
+    // التحقق من الإجابة
+    function checkAnswer() {
+        if (currentQuestionAnswered) {
+            feedbackArea.innerHTML = "⚠️ لقد أجبت هذا السؤال مسبقًا وحصلت على النقاط! انتقل للسؤال التالي. ⚠️";
+            feedbackArea.className = "feedback error";
+            playGameSound('wrong');
+            return;
+        }
+        
+        const userAnswerRaw = userAnswerInput.value.trim();
+        if (userAnswerRaw === "") {
+            feedbackArea.innerHTML = "✏️ الرجاء كتابة الجملة بعد تحويل الكلمات إلى جمع مذكر سالم!";
+            feedbackArea.className = "feedback error";
+            playGameSound('wrong');
+            return;
+        }
+        
+        const currentQ = questions[currentIndex];
+        const correctNormalized = normalizeText(currentQ.correctAnswer);
+        const userNormalized = normalizeText(userAnswerRaw);
+        
+        // مقارنة مرنة
+        if (userNormalized === correctNormalized) {
+            // إجابة صحيحة
+            if (!currentQuestionAnswered) {
+                score += 10;
+                updateScoreUI();
+                currentQuestionAnswered = true;
+                feedbackArea.innerHTML = `✅ ✅ إجابة رائعة! ✅ ✅ \n حصلت على +10 نقاط! الجملة الصحيحة: "${currentQ.correctAnswer}"`;
+                feedbackArea.className = "feedback success";
+                playGameSound('correct');
+                // تعطيل التحقق بعد الإجابة الصحيحة
+                checkBtn.disabled = true;
+                hintBtn.disabled = false; // يبقى التلميح متاح لكن لن يؤثر على النقاط
+            } else {
+                feedbackArea.innerHTML = "لقد سبق وأجبت بشكل صحيح! اضغط على السؤال التالي.";
+                feedbackArea.className = "feedback info";
+            }
+        } else {
+            // إجابة خاطئة
+            feedbackArea.innerHTML = `❌ إجابة غير صحيحة ❌\n إجابتك: "${userAnswerRaw}"\n💡 تذكر أن جمع المذكر السالم يضاف (ون) أو (ين) ويجب تعديل ما يلزم في الجملة.\n جرب مرة أخرى!`;
+            feedbackArea.className = "feedback error";
+            playGameSound('wrong');
+            // لا نخصم نقاطًا لتشجيع اللاعب على التفكير دون إحباط
+        }
+    }
+    
+    // عرض التلميح (مساعدة)
+    function showHint() {
+        const q = questions[currentIndex];
+        feedbackArea.innerHTML = `💡 تلميح ذهبي: ${q.hint} 💡\n\n📖 الإجابة النموذجية: "${q.correctAnswer}"`;
+        feedbackArea.className = "feedback info";
+        playGameSound('next');
+    }
+    
+    // الانتقال للسؤال التالي
+    function nextQuestion() {
+        if (currentIndex + 1 < totalQuestions) {
+            currentIndex++;
+            loadQuestion();
+            playGameSound('next');
+        } else {
+            // نهاية اللعبة
+            feedbackArea.innerHTML = `🎊🎉 مبارك! أكملت جميع الأسئلة 🎉🎊<br> ⭐ نقاطك النهائية: ${score} ⭐ <br> اضغط "إعادة اللعبة" للعب من جديد.`;
+            feedbackArea.className = "feedback success";
+            sentenceDisplay.innerText = "🏁 نهاية الرحلة النحوية 🏁";
+            targetListDiv.innerHTML = '<span class="target-badge">🎓</span>';
+            userAnswerInput.disabled = true;
+            checkBtn.disabled = true;
+            hintBtn.disabled = true;
+            playGameSound('correct');
+        }
+    }
+    
+    // إعادة تعيين اللعبة بالكامل
+    function resetGame() {
+        currentIndex = 0;
+        score = 0;
+        currentQuestionAnswered = false;
+        updateScoreUI();
+        loadQuestion();
+        playGameSound('reset');
+        feedbackArea.innerHTML = "🔄 تمت إعادة اللعبة! ابدأ التحدي من جديد، حوّل الكلمات إلى جمع مذكر سالم 🎯";
+        feedbackArea.className = "feedback info";
+        userAnswerInput.disabled = false;
+        checkBtn.disabled = false;
+        hintBtn.disabled = false;
+        userAnswerInput.focus();
+    }
+    
+    // أحداث الأزرار
+    checkBtn.addEventListener('click', checkAnswer);
+    hintBtn.addEventListener('click', showHint);
+    nextBtn.addEventListener('click', nextQuestion);
+    resetBtn.addEventListener('click', resetGame);
+    
+    // الضغط على Enter في حقل الإجابة ينشط التحقق
+    userAnswerInput.addEventListener('keypress', function(event) {
+        if (event.key === 'Enter') {
+            event.preventDefault();
+            checkAnswer();
+        }
+    });
+    
+    // تهيئة اللعبة
+    bestSpan.innerText = bestScore;
+    loadQuestion();
+</script>
+</body>
+</html>
